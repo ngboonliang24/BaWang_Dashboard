@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Ba Wang profit dashboard, Jan to Oct 2026 — sales from the classwork sales file, with invented drink, rental and staff costs (fictional, for classwork), outlets ranked by profit after drink, rental and staff costs, all recalculated live.">
+<link rel="icon" href="data:,">
+<title>Ba Wang profit dashboard, Jan to Oct 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5f1;--surface:#ffffff;--ink:#1b2a26;--muted:#5d6e68;--line:#d6dfda;
+  --oo:#1e7566;--jmt:#b8861a;--bsp:#7a4a2b;--warn:#a2431f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a17;--surface:#16231f;--ink:#e7efeb;--muted:#9fb1aa;--line:#27403a;
+    --oo:#4fc0ab;--jmt:#e0b24a;--bsp:#c08a62;--warn:#e58a63;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a17;--surface:#16231f;--ink:#e7efeb;--muted:#9fb1aa;--line:#27403a;
+  --oo:#4fc0ab;--jmt:#e0b24a;--bsp:#c08a62;--warn:#e58a63;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin:0;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px;margin-top:14px}
+.g2{grid-template-columns:2fr 1fr}
+.g3{grid-template-columns:1fr 1fr}
+@media (max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.kpi{padding:16px 18px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em}
+.kpi span{color:var(--muted);font-size:13px}
+@media (max-width:820px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font-family:inherit;font-size:11px}
+svg text.v{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:6px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.share{display:flex;height:16px;border-radius:3px;overflow:hidden;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
+.row .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar{display:grid;grid-template-columns:92px 1fr 84px;align-items:center;gap:10px;font-size:13px;padding:3px 0}
+.bar i{display:block;height:12px;border-radius:2px;background:var(--oo)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.flag{color:var(--warn)}
+/* --- additions for the profit version, same palette --- */
+.brandhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{flex:0 0 auto;width:68px;height:68px}
+.logo svg{width:100%;height:100%}
+:focus-visible{outline:3px solid var(--oo);outline-offset:2px}
+button,input{min-height:2.75rem}
+.costgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+@media (max-width:820px){.costgrid{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field .inwrap{display:flex;align-items:center;gap:6px;font-weight:600}
+.field input{font:inherit;font-weight:600;width:120px;padding:8px 10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.drink{padding:7px 0;border-top:1px solid var(--line)}
+.drink:first-of-type{border-top:0}
+.drink .prow{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.drink .prow .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+.drink .prow .p{font-variant-numeric:tabular-nums;font-weight:600;color:var(--oo)}
+.bar2{grid-template-columns:92px 1fr 128px}
+.bar2 .n{display:flex;flex-direction:column;line-height:1.3}
+.bar2 .n .p{color:var(--oo);font-weight:600}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow .mm{color:var(--muted);font-size:13px}
+.mrow .pv{font-variant-numeric:tabular-nums;text-align:right}
+.mrow .pv b{font-weight:600;color:var(--oo)}
+.mrow.total{font-weight:600}
+.mrow.total .pv b{color:var(--ink)}
+.neg{color:var(--warn)!important}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--oo);border-color:var(--oo);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0f1a17}}
+/* --- rental & staff editor and outlet ranking --- */
+.oeditgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin-top:10px}
+@media (max-width:820px){.oeditgrid{grid-template-columns:1fr}}
+.oedit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.oedit .oname{font-weight:600;font-size:14px;padding-bottom:10px}
+.oedit .field label{margin-bottom:4px}
+.oedit .field input{width:100%;max-width:130px}
+@media (max-width:520px){.oedit{grid-template-columns:1fr 1fr}.oedit .oname{grid-column:1/-1;padding-bottom:0}}
+.orow{padding:12px 0;border-top:1px solid var(--line)}
+.orow:first-of-type{border-top:0}
+.ohead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ohead .ot{font-size:15px}
+.ohead .ot b{font-weight:800}
+.ohead .op{font-variant-numeric:tabular-nums;text-align:right}
+.ohead .op b{font-weight:800;color:var(--oo);font-size:16px}
+.ohead .op span{color:var(--muted);font-size:13px}
+.ostats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px;margin-top:8px}
+@media (max-width:520px){.ostats{grid-template-columns:1fr 1fr}}
+.ostat span{display:block;color:var(--muted);font-size:12px}
+.ostat b{font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.onote{color:var(--warn);font-size:13px;margin:6px 0 0}
+.augbox{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
+.augbox p{margin:0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brandhead">
+    <!-- Created logo: no company logo was available in the source material, so this mark was made for Ba Wang -->
+    <div class="logo" role="img" aria-label="Ba Wang logo — a gold crown over a steaming cup of tea inside a dark green seal">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="50" cy="50" r="47" fill="#1b2a26"/>
+        <circle cx="50" cy="50" r="41" fill="none" stroke="#b8861a" stroke-width="2.5"/>
+        <path d="M32 34 L38 24 L45 31 L50 21 L55 31 L62 24 L68 34 L66 40 L34 40 Z" fill="#b8861a"/>
+        <path d="M43 50 q2.5 -3 0 -6 M50 50 q2.5 -3 0 -6 M57 50 q2.5 -3 0 -6" fill="none" stroke="#f2f5f1" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M33 52 h34 l-3.2 16.5 a4 4 0 0 1 -3.9 3.2 H40.1 a4 4 0 0 1 -3.9 -3.2 Z" fill="#1e7566"/>
+        <path d="M67 55 h3.5 a5.5 5.5 0 0 1 0 11 H68" fill="none" stroke="#1e7566" stroke-width="3"/>
+        <rect x="31" y="75" width="38" height="3.4" rx="1.7" fill="#b8861a"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Ba Wang profit dashboard</h1>
+      <p class="sub">Sales, drink, rental and staff costs for January to October 2026 across 12 outlets and 3 drinks. Fictional data created for classwork: the drink, rental and staff costs are all invented / assumed — see below. Utilities and equipment are not included, so the headline figure is profit after drink, rental and staff costs, not net profit.</p>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Cost per cup — invented / assumed</h2>
+    <p class="note" style="margin-top:0">The sales file has no cost column, so these costs were invented and added as <b>cost_sgd</b>: Jasmine Milk Tea S$2.20, Osmanthus Oolong S$2.50, Brown Sugar Pu&rsquo;er S$2.80 per cup. They are assumed, not actual. Type a different cost over any of them and every profit figure on this page — per drink, per month, per outlet — recalculates instantly.</p>
+    <div class="costgrid">
+      <div class="field">
+        <label for="cost-oo"><i class="sw" style="background:var(--oo)"></i>Osmanthus Oolong — cost per cup</label>
+        <div class="inwrap">S$ <input id="cost-oo" type="number" inputmode="decimal" min="0" step="0.10" value="2.50"></div>
+      </div>
+      <div class="field">
+        <label for="cost-jmt"><i class="sw" style="background:var(--jmt)"></i>Jasmine Milk Tea — cost per cup</label>
+        <div class="inwrap">S$ <input id="cost-jmt" type="number" inputmode="decimal" min="0" step="0.10" value="2.20"></div>
+      </div>
+      <div class="field">
+        <label for="cost-bsp"><i class="sw" style="background:var(--bsp)"></i>Brown Sugar Pu&rsquo;er — cost per cup</label>
+        <div class="inwrap">S$ <input id="cost-bsp" type="number" inputmode="decimal" min="0" step="0.10" value="2.80"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Rental &amp; staff cost per outlet, per month — invented / assumed</h2>
+    <p class="note" style="margin-top:0">Fictional figures created for classwork, the same every month from January to October 2026. Staff cost includes salaries, part-time wages and employer CPF contributions, applied the same way to every outlet. Each outlet is charged for all 10 months — including Punggol in August, when it had no sales but rental and staff were still paid. Edit any figure and the outlet ranking, monthly profit and totals below recalculate instantly. Ten-month totals are the monthly figure &times; 10.</p>
+    <div class="oeditgrid" id="oeditgrid"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Sales by month</h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--oo)"></i>Osmanthus Oolong</span>
+        <span><i class="sw" style="background:var(--jmt)"></i>Jasmine Milk Tea</span>
+        <span><i class="sw" style="background:var(--bsp)"></i>Brown Sugar Pu&rsquo;er</span>
+      </div>
+      <div id="months"></div>
+      <p class="note flag">August sales are understated: the source file has no Punggol rows for that month.</p>
+    </div>
+    <div class="card">
+      <h2>Sales &amp; profit by drink</h2>
+      <div class="share" id="share"></div>
+      <div id="drinks" aria-live="polite"></div>
+      <p class="note">Profit by drink is after the invented drink cost only — rental and staff are outlet costs, counted in the outlet ranking below.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Outlets ranked by profit after drink, rental and staff costs</h2>
+    <p class="note" style="margin:0 0 4px">Profit after these costs = sales &minus; drink cost &minus; rental cost &minus; staff cost. Margin % = profit after these costs &divide; sales. Average monthly profit = total profit &divide; 10 months, so outlets can be compared fairly. This is not net profit — utilities, equipment and other costs are not included. Drink, rental and staff costs are the invented figures above.</p>
+    <div id="ranking" aria-live="polite"></div>
+    <div class="augbox" id="punggolAug" aria-live="polite"></div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card">
+      <h2>Profit by month — after drink, rental &amp; staff</h2>
+      <p class="note" style="margin:0 0 8px">Each month&rsquo;s sales minus that month&rsquo;s drink cost and one month of rental and staff for all 12 outlets.</p>
+      <div id="profitMonths" aria-live="polite"></div>
+      <p class="note flag">August includes Punggol&rsquo;s &minus;S$10,000 (no sales, rental and staff still paid) at the invented figures.</p>
+    </div>
+    <div class="card">
+      <h2>The full breakdown</h2>
+      <div id="breakdown" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="csvBtn">Download as CSV</button>
+        <button type="button" class="btn" id="resetBtn">Reset costs to invented figures</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Sources: bawang_sales_2026_clean.csv and bawang_outlet_month_profit.csv, Jan&ndash;Oct 2026, 12 outlets — 582,479 cups, S$3,724,189.30 in sales. Drink cost per cup, rental and staff costs are invented / assumed for classwork, as labelled throughout; the CSV download includes the drink, rental, staff and profit-after-these-costs columns. Figures are calculated on this page from the values shown; nothing is sent anywhere or saved when you close it.</p>
+</div>
+
+<script>
+var fmt=function(n){return "S$"+Math.round(n).toLocaleString("en-SG")};
+var fmt2=function(n){return (n<0?"-S$":"S$")+Math.abs(n).toLocaleString("en-SG",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"];
+var MF=["Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026"];
+var OO=[147842.5,193271.0,142207.0,148642.0,156806.0,170079.0,171860.0,153205.0,156273.0,176410.0];
+var JM=[103397.5,136520.1,99049.2,105285.5,114206.3,123239.2,126437.0,108217.8,110914.1,125788.0];
+var BS=[89803.5,114871.2,82530.9,90376.2,92501.4,96634.5,98980.5,92011.5,91183.5,105645.9];
+var TOT=M.map(function(_,i){return OO[i]+JM[i]+BS[i]});
+/* Cups per month, [Jasmine Milk Tea, Osmanthus Oolong, Brown Sugar Pu'er] — from the sales file */
+var MCUPS=[[17525,22745,13015],[23139,29734,16648],[16788,21878,11961],[17845,22868,13098],[19357,24124,13406],[20888,26166,14005],[21430,26440,14345],[18342,23570,13335],[18799,24042,13215],[21320,27140,15311]];
+var CUPS=582479, SALES=3724189.3;
+var DRINKS=[
+ {key:"oo",name:"Osmanthus Oolong",sales:1616595.5,cups:248707,cost:2.50,css:"--oo"},
+ {key:"jmt",name:"Jasmine Milk Tea",sales:1153054.7,cups:195433,cost:2.20,css:"--jmt"},
+ {key:"bsp",name:"Brown Sugar Pu\u2019er",sales:954539.1,cups:138339,cost:2.80,css:"--bsp"}
+];
+var BASE_COST=1439069.30;
+/* Outlets: sales and drink cost at the invented per-cup costs are the Jan–Oct totals from
+   bawang_outlet_month_profit.csv. rent / staff are the invented monthly figures (x10 months). */
+var OUTLETS=[
+ {slug:"orchard",name:"Orchard",sales:389782.8,drink:150522.5,rent:8000,staff:11000},
+ {slug:"bugis",name:"Bugis",sales:365829.0,drink:141277.6,rent:7000,staff:10000},
+ {slug:"tampines",name:"Tampines",sales:342312.6,drink:132275.4,rent:6000,staff:9000},
+ {slug:"jurong-east",name:"Jurong East",sales:324005.0,drink:125216.3,rent:5500,staff:8500},
+ {slug:"sengkang",name:"Sengkang",sales:295102.1,drink:114033.1,rent:4500,staff:7500},
+ {slug:"clementi",name:"Clementi",sales:294915.0,drink:113976.2,rent:4500,staff:7500},
+ {slug:"woodlands",name:"Woodlands",sales:293739.4,drink:113515.2,rent:4000,staff:7000},
+ {slug:"toa-payoh",name:"Toa Payoh",sales:291230.3,drink:112541.3,rent:4000,staff:7000},
+ {slug:"hougang",name:"Hougang",sales:291165.6,drink:112547.6,rent:3800,staff:6800},
+ {slug:"bishan",name:"Bishan",sales:287523.3,drink:111109.7,rent:4500,staff:7500},
+ {slug:"yishun",name:"Yishun",sales:285034.2,drink:110206.9,rent:3800,staff:6800},
+ {slug:"punggol",name:"Punggol",sales:263550.0,drink:101847.5,rent:3500,staff:6500}
+];
+function $(id){return document.getElementById(id)}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function pct(x){return x===null||!isFinite(x)?"—":(x*100).toFixed(1)+"%"}
+
+/* Build the rental & staff editor */
+$("oeditgrid").innerHTML=OUTLETS.map(function(o){
+  return '<div class="oedit"><div class="oname">'+esc(o.name)+'</div>'+
+  '<div class="field"><label for="rent-'+o.slug+'">Rental / month</label><div class="inwrap">S$ <input id="rent-'+o.slug+'" type="number" inputmode="decimal" min="0" step="100" value="'+o.rent+'"></div></div>'+
+  '<div class="field"><label for="staff-'+o.slug+'">Staff / month</label><div class="inwrap">S$ <input id="staff-'+o.slug+'" type="number" inputmode="decimal" min="0" step="100" value="'+o.staff+'"></div></div></div>';
+}).join("");
+
+var state={drinks:[],months:[],outlets:[],ranked:[],revenue:SALES,drinkCost:0,rental:0,staff:0,totalCost:0,profit:0,rentMonth:0,staffMonth:0};
+
+function calc(){
+  var costs={oo:num("cost-oo"),jmt:num("cost-jmt"),bsp:num("cost-bsp")};
+  state.drinks=DRINKS.map(function(d){
+    var c=costs[d.key]*d.cups;
+    return {d:d,costPerCup:costs[d.key],cost:c,profit:d.sales-c,margin:d.sales>0?(d.sales-c)/d.sales:null};
+  });
+  state.drinkCost=state.drinks.reduce(function(s,x){return s+x.cost},0);
+  var factor=BASE_COST>0?state.drinkCost/BASE_COST:0;
+
+  state.outlets=OUTLETS.map(function(o){
+    var drink=o.drink*factor;
+    var rental=num("rent-"+o.slug)*10;
+    var staff=num("staff-"+o.slug)*10;
+    var profit=o.sales-drink-rental-staff;
+    return {o:o,name:o.name,sales:o.sales,drink:drink,rental:rental,staff:staff,profit:profit,
+      margin:o.sales>0?profit/o.sales:null,avg:profit/10};
+  });
+  /* Sales rank is fixed by sales, which never changes */
+  var bySales=state.outlets.slice().sort(function(a,b){return b.sales-a.sales});
+  bySales.forEach(function(x,i){x.salesRank=i+1});
+  state.ranked=state.outlets.slice().sort(function(a,b){return b.profit-a.profit});
+  state.ranked.forEach(function(x,i){x.rank=i+1});
+
+  state.rental=state.outlets.reduce(function(s,x){return s+x.rental},0);
+  state.staff=state.outlets.reduce(function(s,x){return s+x.staff},0);
+  state.rentMonth=state.rental/10;
+  state.staffMonth=state.staff/10;
+  state.totalCost=state.drinkCost+state.rental+state.staff;
+  state.profit=state.revenue-state.totalCost;
+
+  state.months=M.map(function(m,i){
+    var dc=MCUPS[i][0]*costs.jmt+MCUPS[i][1]*costs.oo+MCUPS[i][2]*costs.bsp;
+    var p=TOT[i]-dc-state.rentMonth-state.staffMonth;
+    return {m:MF[i],sales:TOT[i],drink:dc,profit:p,margin:TOT[i]>0?p/TOT[i]:null};
+  });
+  render();
+}
+
+function render(){
+  var margin=state.revenue>0?state.profit/state.revenue:null;
+  $("kpis").innerHTML=
+   '<div class="kpi"><b>'+fmt2(state.revenue)+'</b><span>Total sales, Jan to Oct &middot; '+CUPS.toLocaleString("en-SG")+' cups</span></div>'+
+   '<div class="kpi"><b>'+fmt2(state.profit)+'</b><span>Profit after drink, rental &amp; staff costs</span></div>'+
+   '<div class="kpi"><b>'+fmt2(state.profit/10)+'</b><span>Average monthly profit (total &divide; 10)</span></div>'+
+   '<div class="kpi"><b>'+pct(margin)+'</b><span>Margin after these costs &middot; total costs '+fmt2(state.totalCost)+'</span></div>';
+
+  $("drinks").innerHTML=state.drinks.map(function(x){
+    return '<div class="drink"><div class="prow"><span><i class="sw" style="background:var('+x.d.css+')"></i>'+esc(x.d.name)+'</span><span class="n">'+fmt(x.d.sales)+", "+(x.d.sales/SALES*100).toFixed(1)+'%</span></div>'+
+    '<div class="prow"><span class="n">Profit after drink cost '+fmt2(x.cost)+'</span><span class="p'+(x.profit<0?" neg":"")+'">'+fmt2(x.profit)+(x.margin===null?"":" &middot; "+(x.margin*100).toFixed(1)+"%")+'</span></div></div>';
+  }).join("");
+
+  $("ranking").innerHTML=state.ranked.map(function(x){
+    var note=x.o.slug==="punggol"?'<p class="onote">9 sales months, not 10 — no sales rows for August, but rental and staff were still paid that month and are included above. Average monthly profit is still the total &divide; 10.</p>':"";
+    return '<div class="orow"><div class="ohead"><span class="ot"><b>#'+x.rank+'</b> &middot; '+esc(x.name)+'</span>'+
+    '<span class="op"><b class="'+(x.profit<0?"neg":"")+'">'+fmt2(x.profit)+'</b> <span>profit &middot; margin '+pct(x.margin)+' &middot; sales rank #'+x.salesRank+'</span></span></div>'+
+    '<div class="ostats">'+
+    '<div class="ostat"><span>Sales</span><b>'+fmt2(x.sales)+'</b></div>'+
+    '<div class="ostat"><span>Drink cost</span><b>'+fmt2(x.drink)+'</b></div>'+
+    '<div class="ostat"><span>Rental cost (10 mo)</span><b>'+fmt2(x.rental)+'</b></div>'+
+    '<div class="ostat"><span>Staff cost (10 mo)</span><b>'+fmt2(x.staff)+'</b></div>'+
+    '<div class="ostat"><span>Average monthly profit</span><b class="'+(x.avg<0?"neg":"")+'">'+fmt2(x.avg)+'</b></div>'+
+    '<div class="ostat"><span>Sales rank</span><b>#'+x.salesRank+' of 12</b></div>'+
+    '</div>'+note+'</div>';
+  }).join("")+
+  '<div class="orow"><div class="ohead"><span class="ot"><b>All 12 outlets</b></span>'+
+  '<span class="op"><b>'+fmt2(state.profit)+'</b> <span>profit &middot; margin '+pct(margin)+' &middot; avg '+fmt2(state.profit/10)+' / month</span></span></div>'+
+  '<div class="ostats">'+
+  '<div class="ostat"><span>Sales</span><b>'+fmt2(state.revenue)+'</b></div>'+
+  '<div class="ostat"><span>Drink cost</span><b>'+fmt2(state.drinkCost)+'</b></div>'+
+  '<div class="ostat"><span>Rental cost (10 mo)</span><b>'+fmt2(state.rental)+'</b></div>'+
+  '<div class="ostat"><span>Staff cost (10 mo)</span><b>'+fmt2(state.staff)+'</b></div>'+
+  '<div class="ostat"><span>Average monthly profit</span><b>'+fmt2(state.profit/10)+'</b></div>'+
+  '<div class="ostat"><span>Months</span><b>10 (Jan–Oct)</b></div>'+
+  '</div></div>';
+
+  var pg=state.outlets.filter(function(x){return x.o.slug==="punggol"})[0];
+  var pgRent=num("rent-punggol"), pgStaff=num("staff-punggol");
+  $("punggolAug").innerHTML='<p><b>Punggol — August 2026, shown separately:</b> sales S$0.00, drink cost S$0.00, rental '+fmt2(pgRent)+', staff '+fmt2(pgStaff)+', profit after these costs <b class="neg">'+fmt2(-(pgRent+pgStaff))+'</b>. That August loss is included in Punggol&rsquo;s total of '+fmt2(pg.profit)+' above, and its average monthly profit ('+fmt2(pg.avg)+') is that total divided by 10 months — the fair comparison against outlets with 10 sales months.</p>';
+
+  var pm=state.months.map(function(x){
+    return '<div class="mrow"><span>'+esc(x.m)+' <span class="mm">sales '+fmt(x.sales)+' &middot; drink '+fmt(x.drink)+' &middot; rental &amp; staff '+fmt(state.rentMonth+state.staffMonth)+'</span></span><span class="pv"><b class="'+(x.profit<0?"neg":"")+'">'+fmt2(x.profit)+'</b>'+(x.margin===null?"":" &middot; "+(x.margin*100).toFixed(1)+"%")+'</span></div>';
+  }).join("");
+  pm+='<div class="mrow"><span>Average month <span class="mm">sales '+fmt(state.revenue/10)+' &middot; costs '+fmt(state.totalCost/10)+'</span></span><span class="pv"><b>'+fmt2(state.profit/10)+'</b> &middot; '+pct(margin)+'</span></div>';
+  pm+='<div class="mrow total"><span>Jan&ndash;Oct total</span><span class="pv"><b>'+fmt2(state.profit)+'</b> &middot; '+pct(margin)+'</span></div>';
+  $("profitMonths").innerHTML=pm;
+
+  var rows=[];
+  rows.push('<div class="row"><span>Total sales (sales_sgd)</span><span class="n">'+fmt2(state.revenue)+'</span></div>');
+  rows.push('<div class="row"><span>Drink cost (invented, cost_sgd)</span><span class="n">'+fmt2(-state.drinkCost)+'</span></div>');
+  rows.push('<div class="row"><span>Rental cost, 12 outlets &times; 10 months (invented)</span><span class="n">'+fmt2(-state.rental)+'</span></div>');
+  rows.push('<div class="row"><span>Staff cost, 12 outlets &times; 10 months (invented)</span><span class="n">'+fmt2(-state.staff)+'</span></div>');
+  rows.push('<div class="row"><span>Total costs counted</span><span class="n">'+fmt2(-state.totalCost)+'</span></div>');
+  rows.push('<div class="row" style="font-weight:600"><span>Profit after drink, rental and staff costs</span><span class="n">'+fmt2(state.profit)+'</span></div>');
+  rows.push('<div class="row" style="font-weight:600"><span>Margin after these costs</span><span class="n">'+pct(margin)+'</span></div>');
+  rows.push('<div class="row" style="font-weight:600"><span>Average monthly profit (total &divide; 10)</span><span class="n">'+fmt2(state.profit/10)+'</span></div>');
+  rows.push('<div class="row"><span>Top outlet</span><span class="n">'+esc(state.ranked[0].name)+', '+fmt2(state.ranked[0].profit)+' &middot; '+pct(state.ranked[0].margin)+'</span></div>');
+  rows.push('<div class="row"><span>Lowest outlet</span><span class="n">'+esc(state.ranked[state.ranked.length-1].name)+', '+fmt2(state.ranked[state.ranked.length-1].profit)+' &middot; '+pct(state.ranked[state.ranked.length-1].margin)+'</span></div>');
+  $("breakdown").innerHTML=rows.join("");
+}
+
+/* Sales by month stacked chart (sales do not change when costs are edited) */
+(function(){
+  var W=640,H=290,L=46,R=8,T=26,B=28,pw=W-L-R,ph=H-T-B,max=500000,bw=pw/M.length*0.62;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart of sales by month and drink">';
+  for(var t=0;t<=500000;t+=100000){
+    var y=T+ph-ph*t/max;
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+(t?"S$"+t/1000+"k":"0")+'</text>';
+  }
+  M.forEach(function(m,i){
+    var x=L+pw/M.length*i+(pw/M.length-bw)/2,y=T+ph,op=i===7?.6:1;
+    [[OO[i],"--oo"],[JM[i],"--jmt"],[BS[i],"--bsp"]].forEach(function(p){
+      var h=ph*p[0]/max;y-=h;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="var('+p[1]+')" opacity="'+op+'"><title>'+m+": "+fmt(p[0])+'</title></rect>';
+    });
+    s+='<text class="v" x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle">S$'+Math.round(TOT[i]/1000)+'k'+(i===7?'*':'')+'</text>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+m+'</text>';
+  });
+  $("months").innerHTML=s+'</svg>';
+  $("share").innerHTML=DRINKS.map(function(d){return '<span style="width:'+(d.sales/SALES*100)+'%;background:var('+d.css+')"></span>'}).join("");
+})();
+
+document.addEventListener("input",function(e){if(e.target&&e.target.tagName==="INPUT")calc()});
+
+$("resetBtn").addEventListener("click",function(){
+  DRINKS.forEach(function(d){$("cost-"+d.key).value=d.cost.toFixed(2)});
+  OUTLETS.forEach(function(o){$("rent-"+o.slug).value=o.rent;$("staff-"+o.slug).value=o.staff});
+  calc();
+  $("cost-oo").focus();
+});
+
+$("csvBtn").addEventListener("click",function(){
+  var lines=[];
+  lines.push(["Ba Wang — profit after drink, rental and staff costs, Jan-Oct 2026. Fictional data created for classwork: drink, rental and staff costs are INVENTED / ASSUMED. Utilities and equipment are NOT included, so this is not net profit."]);
+  lines.push([]);
+  lines.push(["Drink","Cups sold","sales_sgd","cost_per_cup_sgd (invented)","drink_cost_sgd","profit_after_drink_cost_sgd","Margin %"]);
+  state.drinks.forEach(function(x){
+    lines.push([x.d.name,x.d.cups,x.d.sales.toFixed(2),x.costPerCup.toFixed(2),x.cost.toFixed(2),x.profit.toFixed(2),x.margin===null?"":(x.margin*100).toFixed(1)]);
+  });
+  lines.push([]);
+  lines.push(["Month","sales_sgd","drink_cost_sgd (invented)","rental_cost_sgd (invented)","staff_cost_sgd (invented)","profit_after_drink_rental_staff_sgd","Margin %"]);
+  state.months.forEach(function(x){
+    lines.push([x.m,x.sales.toFixed(2),x.drink.toFixed(2),state.rentMonth.toFixed(2),state.staffMonth.toFixed(2),x.profit.toFixed(2),x.margin===null?"":(x.margin*100).toFixed(1)]);
+  });
+  lines.push([]);
+  lines.push(["Profit rank","Outlet","Sales rank","sales_sgd","drink_cost_sgd (invented)","rental_cost_sgd_10mo (invented)","staff_cost_sgd_10mo (invented)","profit_after_drink_rental_staff_sgd","Margin %","Average monthly profit_sgd","Note"]);
+  state.ranked.forEach(function(x){
+    lines.push([x.rank,x.name,x.salesRank,x.sales.toFixed(2),x.drink.toFixed(2),x.rental.toFixed(2),x.staff.toFixed(2),x.profit.toFixed(2),x.margin===null?"":(x.margin*100).toFixed(1),x.avg.toFixed(2),x.o.slug==="punggol"?"9 sales months, not 10 — August rental and staff included":""]);
+  });
+  lines.push([]);
+  var pgRent=num("rent-punggol"), pgStaff=num("staff-punggol");
+  lines.push(["Punggol — August 2026 shown separately","sales_sgd",0,"rental_cost_sgd",pgRent.toFixed(2),"staff_cost_sgd",pgStaff.toFixed(2),"profit_after_drink_rental_staff_sgd",(-(pgRent+pgStaff)).toFixed(2),"Included in Punggol total; average monthly profit = total / 10 months"]);
+  lines.push([]);
+  lines.push(["Total cups sold",CUPS]);
+  lines.push(["Total sales_sgd",state.revenue.toFixed(2)]);
+  lines.push(["Total drink_cost_sgd (invented)",state.drinkCost.toFixed(2)]);
+  lines.push(["Total rental_cost_sgd (invented)",state.rental.toFixed(2)]);
+  lines.push(["Total staff_cost_sgd (invented)",state.staff.toFixed(2)]);
+  lines.push(["Total profit after drink, rental and staff costs_sgd",state.profit.toFixed(2)]);
+  lines.push(["Margin %",state.revenue>0?(state.profit/state.revenue*100).toFixed(1):""]);
+  lines.push(["Average monthly profit_sgd (total / 10)",(state.profit/10).toFixed(2)]);
+  lines.push(["Note: August sales are understated — the source file has no Punggol rows for August, but Punggol rental and staff were still paid that month and are included. Staff cost includes salaries, part-time wages and employer CPF, applied the same way to every outlet."]);
+  var csv=lines.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var blob=new Blob([csv],{type:"text/csv"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ba-wang-profit-after-rental-staff.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+
+calc();
+</script>
+</body>
+</html>
